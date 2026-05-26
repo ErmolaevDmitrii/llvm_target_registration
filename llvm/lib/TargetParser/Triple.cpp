@@ -25,6 +25,7 @@ StringRef Triple::getArchTypeName(ArchType Kind) {
   switch (Kind) {
   case UnknownArch:    return "unknown";
 
+  case sim:            return "sim";
   case aarch64:        return "aarch64";
   case aarch64_32:     return "aarch64_32";
   case aarch64_be:     return "aarch64_be";
@@ -168,6 +169,8 @@ StringRef Triple::getArchTypePrefix(ArchType Kind) {
   switch (Kind) {
   default:
     return StringRef();
+
+  case sim:         return "sim";
 
   case aarch64:
   case aarch64_be:
@@ -422,6 +425,7 @@ static Triple::ArchType parseBPFArch(StringRef ArchName) {
 Triple::ArchType Triple::getArchTypeForLLVMName(StringRef Name) {
   Triple::ArchType BPFArch(parseBPFArch(Name));
   return StringSwitch<Triple::ArchType>(Name)
+    .Case("sim", sim)
     .Case("aarch64", aarch64)
     .Case("aarch64_be", aarch64_be)
     .Case("aarch64_32", aarch64_32)
@@ -565,6 +569,7 @@ static Triple::ArchType parseArch(StringRef ArchName) {
           .Cases("powerpcle", "ppcle", "ppc32le", Triple::ppcle)
           .Cases("powerpc64", "ppu", "ppc64", Triple::ppc64)
           .Cases("powerpc64le", "ppc64le", Triple::ppc64le)
+          .Case("sim", Triple::sim)
           .Case("xscale", Triple::arm)
           .Case("xscaleeb", Triple::armeb)
           .Case("aarch64", Triple::aarch64)
@@ -973,6 +978,7 @@ static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
   case Triple::ve:
   case Triple::xcore:
   case Triple::xtensa:
+  case Triple::sim:
     return Triple::ELF;
 
   case Triple::mipsel:
@@ -1647,6 +1653,7 @@ unsigned Triple::getArchPointerBitWidth(llvm::Triple::ArchType Arch) {
   case llvm::Triple::msp430:
     return 16;
 
+  case llvm::Triple::sim:
   case llvm::Triple::aarch64_32:
   case llvm::Triple::amdil:
   case llvm::Triple::arc:
@@ -1791,6 +1798,7 @@ Triple Triple::get32BitArchVariant() const {
   case Triple::x86:
   case Triple::xcore:
   case Triple::xtensa:
+  case Triple::sim:
     // Already 32-bit.
     break;
 
@@ -1842,6 +1850,7 @@ Triple Triple::get64BitArchVariant() const {
   case Triple::tcele:
   case Triple::xcore:
   case Triple::xtensa:
+  case Triple::sim:
     T.setArch(UnknownArch);
     break;
 
@@ -1941,6 +1950,7 @@ Triple Triple::getBigEndianArchVariant() const {
   case Triple::ve:
   case Triple::csky:
   case Triple::xtensa:
+  case Triple::sim:
 
   // ARM is intentionally unsupported here, changing the architecture would
   // drop any arch suffixes.
@@ -2050,6 +2060,7 @@ bool Triple::isLittleEndian() const {
   case Triple::x86_64:
   case Triple::xcore:
   case Triple::xtensa:
+  case Triple::sim:
     return true;
   default:
     return false;
